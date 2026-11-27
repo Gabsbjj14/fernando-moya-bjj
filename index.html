@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fernando Moya — Jiu-Jitsu Brasileño</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- Cortina inicial: un solo logo partido exactamente a la mitad -->
+  <div id="splash-screen" class="splash" aria-label="Abrir sitio">
+    <div class="splash-half splash-top">
+      <div class="logo-pieza logo-pieza-top">
+        <img src="img/logo.png" alt="Logo Fernando Moya" onerror="this.style.display='none'">
+      </div>
+    </div>
+    <div class="splash-half splash-bottom">
+      <div class="logo-pieza logo-pieza-bottom">
+        <img src="img/logo.png" alt="" aria-hidden="true" onerror="this.style.display='none'">
+      </div>
+    </div>
+    <button type="button" id="btn-abrir" class="splash-trigger">¡Entrena con nosotros!</button>
+  </div>
+
+  <!-- Contenedor principal mobile-first -->
+  <div class="app-shell">
+    <header class="topbar">
+      <a href="#inicio" id="brand-home" class="brand">
+        <img src="img/logo-blanco.png" alt="Logo Fernando Moya" class="brand-logo" onerror="this.style.display='none'">
+        <span class="brand-name">Fernando Moya</span>
+      </a>
+    </header>
+
+    <main id="main-content">
+      <!-- VISTA 1: INICIO -->
+      <section id="vista-inicio" class="vista activa">
+        <div class="cta-box">
+          <button type="button" id="btn-donde-entrenar" class="btn-primary">
+            ¿Dónde entrenar?
+          </button>
+        </div>
+
+        <section class="bio-section" aria-labelledby="titulo-bio">
+          <h1 id="titulo-bio" class="section-title">¿Quién es Fernando Moya?</h1>
+          <div class="bio-grid">
+            <div class="bio-text">
+              <p>
+                Fernando es un pionero de las artes marciales en Latinoamérica, con más de 22 años de experiencia al más alto nivel. Fue el primer costarricense en obtener un Cinturón Negro en Brazilian Jiu-Jitsu y lidera una red de 20 academias afiliadas en Costa Rica, México y Panamá.
+              </p>
+              <p>
+                Fernando también aporta su experiencia como Coordinador de Grappling del UFC Performance Institute en Ciudad de México, aplicando los mismos estándares técnicos, metodologías de entrenamiento y enfoque orientado al rendimiento utilizados por algunos de los mejores atletas de MMA del mundo a practicantes de todos los niveles.
+              </p>
+            </div>
+            <div class="bio-photo-wrap">
+              <img src="img/fernando.png" alt="Fernando Moya" class="bio-photo" />
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- VISTA 2: PAÍSES -->
+      <section id="vista-paises" class="vista">
+        <div class="view-header">
+          <h2 class="section-title">Filiales</h2>
+          <button type="button" class="btn-ghost btn-volver">← Volver</button>
+        </div>
+        <p class="section-subtitle">Selecciona un país</p>
+        <div id="lista-paises" class="stack-list"></div>
+      </section>
+
+      <!-- VISTA 3: PROVINCIAS / ESTADOS -->
+      <section id="vista-provincias" class="vista">
+        <div class="view-header">
+          <h2 id="titulo-pais" class="section-title"></h2>
+          <button type="button" class="btn-ghost btn-volver">← Volver</button>
+        </div>
+        <p class="section-subtitle">Selecciona una provincia o estado</p>
+        <div id="lista-provincias" class="stack-list"></div>
+      </section>
+
+      <!-- VISTA 4: ACADEMIAS EN ORDEN ALFABÉTICO -->
+      <section id="vista-academias" class="vista">
+        <div class="view-header">
+          <h2 id="titulo-provincia" class="section-title"></h2>
+          <button type="button" class="btn-ghost btn-volver">← Volver</button>
+        </div>
+        <p id="subtitulo-academias" class="section-subtitle"></p>
+        <div id="lista-academias" class="academias-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
