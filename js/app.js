@@ -138,13 +138,9 @@ function mostrarVista(idVista, agregarHistorial = true) {
     historialVistas.push(idVista);
   }
 
-  const nuevoHash = idVista === "vista-inicio" ? "#inicio" : `#${idVista.replace("vista-", "")}`;
-  if (window.location.hash !== nuevoHash) {
-    history.pushState({ vista: idVista }, "", nuevoHash);
-  }
-
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
 
 function abrirCortinaLogo() {
   if (splashScreen.classList.contains("abierto")) return;
