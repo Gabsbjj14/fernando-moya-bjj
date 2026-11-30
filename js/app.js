@@ -93,6 +93,25 @@ const FILIALES = {
   }
 };
 
+// Utilidades de seguridad y formato
+function escaparHTML(texto = "") {
+  return String(texto)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function construirUrlWhatsApp(baseUrl, nombreAcademia) {
+  if (!baseUrl) return "#";
+  const mensaje = encodeURIComponent(
+    `Hola, vi ${nombreAcademia} en el directorio oficial de Fernando Moya BJJ y quisiera consultar para agendar o entrenar.`
+  );
+  const separador = baseUrl.includes("?") ? "&" : "?";
+  return `${baseUrl}${separador}text=${mensaje}`;
+}
+
 // Estado de navegación
 let historialVistas = ["vista-inicio"];
 let paisActual = null;
@@ -117,6 +136,11 @@ function mostrarVista(idVista, agregarHistorial = true) {
 
   if (agregarHistorial && historialVistas[historialVistas.length - 1] !== idVista) {
     historialVistas.push(idVista);
+  }
+
+  const nuevoHash = idVista === "vista-inicio" ? "#inicio" : `#${idVista.replace("vista-", "")}`;
+  if (window.location.hash !== nuevoHash) {
+    history.pushState({ vista: idVista }, "", nuevoHash);
   }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -167,7 +191,7 @@ function renderizarPaises() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn-option";
-    btn.innerHTML = `<span>${pais}</span><span>→</span>`;
+    btn.innerHTML = `<span>${escaparHTML(pais)}</span><span>→</span>`;
     btn.addEventListener("click", () => {
       paisActual = pais;
       renderizarProvincias(pais);
@@ -189,7 +213,7 @@ function renderizarProvincias(pais) {
     btn.type = "button";
     btn.className = "btn-option";
     btn.innerHTML = `
-      <span>${provincia}</span>
+      <span>${escaparHTML(provincia)}</span>
       <span>${cantidad > 0 ? `${cantidad} →` : "Pronto"}</span>
     `;
     btn.addEventListener("click", () => {
@@ -216,7 +240,7 @@ function renderizarAcademias(pais, provincia) {
     contenedor.innerHTML = `
       <div class="academia-card">
         <p class="academia-direccion" style="margin-bottom:0;">
-          Aún no hay filiales registradas en ${provincia}. Pronto se sumarán nuevas sedes.
+          Aún no hay filiales registradas en ${escaparHTML(provincia)}. Pronto se sumarán nuevas sedes.
         </p>
       </div>
     `;
@@ -230,22 +254,87 @@ function renderizarAcademias(pais, provincia) {
     card.className = "academia-card";
 
     const mapaBtn = academia.maps
-      ? `<a href="${academia.maps}" target="_blank" rel="noopener noreferrer" class="link-btn link-maps">Google Maps</a>`
+      ? `<a href="${escaparHTML(academia.maps)}" target="_blank" rel="noopener noreferrer" class="link-btn link-maps">Google Maps</a>`
       : "";
 
+    const instaBtn = academia.instagram
+      ? `<a href="${escaparHTML(academia.instagram)}" target="_blank" rel="noopener noreferrer" class="link-btn link-instagram">Instagram</a>`
+      : "";
+
+    const wspUrl = construirUrlWhatsApp(academia.whatsapp, academia.nombre);
+
     card.innerHTML = `
-      <h3 class="academia-nombre">${academia.nombre}</h3>
-      <p class="academia-direccion">${academia.direccion}</p>
+      <h3 class="academia-nombre">${escaparHTML(academia.nombre)}</h3>
+      <p class="academia-direccion">${escaparHTML(academia.direccion)}</p>
       <div class="academia-links">
-        <a href="${academia.whatsapp}" target="_blank" rel="noopener noreferrer" class="link-btn link-whatsapp">
+        <a href="${escaparHTML(wspUrl)}" target="_blank" rel="noopener noreferrer" class="link-btn link-whatsapp">
           WhatsApp
         </a>
-        <a href="${academia.instagram}" target="_blank" rel="noopener noreferrer" class="link-btn link-instagram">
-          Instagram
-        </a>
+        ${instaBtn}
         ${mapaBtn}
       </div>
     `;
     contenedor.appendChild(card);
   });
 }
+
+// Sincroniza botón atrás del navegador / celular
+window.addEventListener("popstate", () => {
+  if (historialVistas.length > 1) {
+    historialVistas.pop();
+    const anterior = historialVistas[historialVistas.length - 1];
+    Object.values(vistas).forEach((el) => el.classList.remove("activa"));
+    vistas[anterior].classList.add("activa");
+  } else {
+    Object.values(vistas).forEach((el) => el.classList.remove("activa"));
+    vistas["vista-inicio"].classList.add("activa");
+  }
+});
+
+// Datos estructurados (Schema.org JSON-LD) generados automáticamente desde FILIALES
+function inyectarSchemaFiliales() {
+  const sedes = [];
+
+  Object.entries(FILIALES).forEach(([pais, provincias]) => {
+    Object.entries(provincias).forEach(([provincia, academias]) => {
+      academias.forEach((academia) => {
+        const sameAs = [academia.instagram, academia.whatsapp].filter(Boolean);
+        sedes.push({
+          "@type": "SportsActivityLocation",
+          "name": academia.nombre,
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": academia.direccion,
+            "addressRegion": provincia,
+            "addressCountry": pais
+          },
+          ...(academia.maps ? { "hasMap": academia.maps } : {}),
+          ...(sameAs.length > 0 ? { "sameAs": sameAs } : {})
+        });
+      });
+    });
+  });
+
+  const schemaData = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Fernando Moya BJJ",
+    "founder": {
+      "@type": "Person",
+      "name": "Fernando Moya",
+      "jobTitle": "Black Belt Brazilian Jiu-Jitsu & Grappling Coach"
+    },
+    "subOrganization": sedes
+  };
+
+  let scriptEl = document.getElementById("schema-filiales");
+  if (!scriptEl) {
+    scriptEl = document.createElement("script");
+    scriptEl.id = "schema-filiales";
+    scriptEl.type = "application/ld+json";
+    document.head.appendChild(scriptEl);
+  }
+  scriptEl.textContent = JSON.stringify(schemaData);
+}
+
+inyectarSchemaFiliales();
